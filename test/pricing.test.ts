@@ -87,3 +87,11 @@ describe("VAT on a mixed basket", () => {
     expect(t.total).toBe("169.49");
   });
 });
+
+describe("price lock boundary", () => {
+  it("ends at exactly 25 x 24 hours", () => {
+    const ago = (ms: number) => new Date(now.getTime() - ms);
+    expect(isPriceLockActive(ago(25 * DAY - 1), now)).toBe(true);
+    expect(isPriceLockActive(ago(25 * DAY), now)).toBe(false);
+  });
+});
