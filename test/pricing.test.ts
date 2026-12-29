@@ -45,3 +45,15 @@ describe("computeTotals", () => {
     expect(t.total).toBe("16.99");
   });
 });
+
+describe("delivery fee", () => {
+  it("is added as money, not joined on as text", () => {
+    resetDb();
+    const t = computeTotals(
+      [{ productId: 4, quantity: 1, unitPrice: "3.50" }],
+      db.products,
+      "4.99",
+    );
+    expect(t.total).toBe("8.49");
+  });
+});
