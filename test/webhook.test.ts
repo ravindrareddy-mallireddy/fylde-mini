@@ -54,3 +54,15 @@ describe("payment webhook: first order only", () => {
     expect(aliceCredit()).toBe("5.00");
   });
 });
+
+describe("payment webhook: payment id reuse", () => {
+  it("does not let one payment pay for two orders", async () => {
+    await placeOrder();
+    await placeOrder();
+    await pay(1, "pay_x");
+    const res = await pay(2, "pay_x");
+    expect(res.status).toBe(409);
+    expect(db.orders[1]!.status).toBe("pending");
+    expect((await pay(1, "pay_x")).status).toBe(200);
+  });
+});

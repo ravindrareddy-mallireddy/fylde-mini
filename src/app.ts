@@ -120,6 +120,9 @@ app.post("/webhooks/payment", async (c) => {
   if (!order) return c.json({ error: "Not found" }, 404);
 
   if (parsed.data.status === "paid" && order.status === "pending") {
+    if (db.orders.some((o) => o.paymentId === parsed.data.paymentId)) {
+      return c.json({ error: "Payment already used" }, 409);
+    }
     const hasPaidBefore = db.orders.some(
       (o) => o.userId === order.userId && o.paymentId !== null,
     );
