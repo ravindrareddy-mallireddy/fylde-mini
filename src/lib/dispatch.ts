@@ -15,11 +15,30 @@
  *
  * You may not add new npm dependencies for this part.
  */
+const LONDON = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Europe/London",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  hourCycle: "h23",
+});
+
 export function nextDispatchDate(
   approvedAt: Date,
   closures: string[] = [],
 ): string {
-  void approvedAt;
-  void closures;
-  throw new Error("Not implemented");
+  const parts = Object.fromEntries(
+    LONDON.formatToParts(approvedAt).map((p) => [p.type, p.value]),
+  );
+  // From here on this is a plain calendar date held at UTC midnight, so
+  // adding days is never affected by clock changes.
+  const day = new Date(`${parts.year}-${parts.month}-${parts.day}T00:00:00Z`);
+  const isoDay = () => day.toISOString().slice(0, 10);
+  const isDispatchDay = () =>
+    day.getUTCDay() !== 0 && day.getUTCDay() !== 6 && !closures.includes(isoDay());
+
+  if (Number(parts.hour) >= 12) day.setUTCDate(day.getUTCDate() + 1);
+  while (!isDispatchDay()) day.setUTCDate(day.getUTCDate() + 1);
+  return isoDay();
 }
