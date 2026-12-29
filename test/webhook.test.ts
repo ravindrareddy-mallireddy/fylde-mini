@@ -28,3 +28,12 @@ describe("payment webhook: order status", () => {
     expect(db.orders[0]!.status).toBe(status);
   });
 });
+
+describe("payment webhook: duplicate delivery", () => {
+  it("pays referral credit once when the same event arrives twice", async () => {
+    await placeOrder();
+    await pay(1);
+    await pay(1);
+    expect(aliceCredit()).toBe("5.00");
+  });
+});
