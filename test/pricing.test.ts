@@ -70,3 +70,20 @@ describe("lastSinglePenDispatch", () => {
     expect(lastSinglePenDispatch([pen(newer), pen(older)], db.products)).toEqual(newer);
   });
 });
+
+describe("VAT on a mixed basket", () => {
+  it("counts only the VAT inside the 20% lines", () => {
+    resetDb();
+    const t = computeTotals(
+      [
+        { productId: 1, quantity: 1, unitPrice: "149.00" },
+        { productId: 3, quantity: 1, unitPrice: "12.00" },
+        { productId: 4, quantity: 1, unitPrice: "3.50" },
+      ],
+      db.products,
+      "4.99",
+    );
+    expect(t.vat).toBe("2.58");
+    expect(t.total).toBe("169.49");
+  });
+});
