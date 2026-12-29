@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { db, resetDb } from "../src/db";
-import { computeTotals, isPriceLockActive } from "../src/lib/pricing";
+import { computeTotals, isPriceLockActive, lastSinglePenDispatch } from "../src/lib/pricing";
+import type { Order } from "../src/types";
 
 const DAY = 24 * 60 * 60 * 1000;
 const now = new Date("2027-01-20T10:00:00Z");
@@ -55,5 +56,17 @@ describe("delivery fee", () => {
       "4.99",
     );
     expect(t.total).toBe("8.49");
+  });
+});
+
+describe("lastSinglePenDispatch", () => {
+  it("returns the latest dispatch, whatever order the rows are in", () => {
+    resetDb();
+    const pen = (dispatchedAt: Date) =>
+      ({ dispatchedAt, lines: [{ productId: 1, quantity: 1, unitPrice: "149.00" }] }) as Order;
+    const older = new Date(now.getTime() - 60 * DAY);
+    const newer = new Date(now.getTime() - 2 * DAY);
+    expect(lastSinglePenDispatch([pen(older), pen(newer)], db.products)).toEqual(newer);
+    expect(lastSinglePenDispatch([pen(newer), pen(older)], db.products)).toEqual(newer);
   });
 });
