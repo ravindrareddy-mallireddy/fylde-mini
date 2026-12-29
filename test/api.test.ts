@@ -84,3 +84,13 @@ describe("repeated product lines", () => {
     expect(res.status).toBe(400);
   });
 });
+
+describe("patient data caching", () => {
+  it("tells clients not to store order responses", async () => {
+    const headers = { "x-user-id": "u_alice" };
+    const created = await post("/orders", { lines: [{ productId: 1, quantity: 1 }] }, headers);
+    const viewed = await app.request("/orders/1", { headers });
+    expect(created.headers.get("cache-control")).toBe("no-store");
+    expect(viewed.headers.get("cache-control")).toBe("no-store");
+  });
+});

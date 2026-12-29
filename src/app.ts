@@ -36,6 +36,12 @@ app.use("/orders", async (c, next) => {
   await next();
 });
 
+// Order responses are patient data, so nothing may cache them.
+app.use("/orders/*", async (c, next) => {
+  await next();
+  c.header("Cache-Control", "no-store");
+});
+
 // Products
 app.get("/products", (c) => c.json({ data: db.products }));
 
