@@ -50,7 +50,8 @@ const createOrderSchema = z.object({
         quantity: z.number().int().min(1).max(MAX_QUANTITY),
       }),
     )
-    .min(1),
+    .min(1)
+    .refine((lines) => new Set(lines.map((l) => l.productId)).size === lines.length),
 });
 
 app.post("/orders", async (c) => {

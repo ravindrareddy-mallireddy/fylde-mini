@@ -73,3 +73,14 @@ describe("order quantities", () => {
     expect(res.status).toBe(400);
   });
 });
+
+describe("repeated product lines", () => {
+  it("rejects the same product twice, so the quantity limit cannot be bypassed", async () => {
+    const res = await post(
+      "/orders",
+      { lines: [{ productId: 1, quantity: 100 }, { productId: 1, quantity: 100 }] },
+      { "x-user-id": "u_alice" },
+    );
+    expect(res.status).toBe(400);
+  });
+});
