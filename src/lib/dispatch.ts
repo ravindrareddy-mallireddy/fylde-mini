@@ -28,6 +28,9 @@ export function nextDispatchDate(
   approvedAt: Date,
   closures: string[] = [],
 ): string {
+  const invalid = closures.find((c) => !/^\d{4}-\d{2}-\d{2}$/.test(c));
+  if (invalid !== undefined) throw new Error(`Invalid closure date: ${invalid}`);
+
   const parts = Object.fromEntries(
     LONDON.formatToParts(approvedAt).map((p) => [p.type, p.value]),
   );

@@ -42,3 +42,12 @@ describe("nextDispatchDate (Part 2)", () => {
     expect(nextDispatchDate(new Date("2026-12-30T13:00:00Z"), XMAS)).toBe("2027-01-04");
   });
 });
+
+describe("closure list format", () => {
+  it.each(["25/12/2026", "2026-12-25 ", "2026-12-25T00:00:00.000Z"])(
+    "throws on %j instead of dispatching on a closed day",
+    (closure) => {
+      expect(() => nextDispatchDate(new Date("2026-12-25T09:00:00Z"), [closure])).toThrow(closure);
+    },
+  );
+});
