@@ -44,4 +44,21 @@ describe("API", () => {
     );
     expect(res.status).toBe(400);
   });
+
+  it("does not let one customer view another customer's order", async () => {
+    const created = await post(
+      "/orders",
+      { lines: [{ productId: 1, quantity: 1 }] },
+      { "x-user-id": "u_alice" },
+    );
+    const { data } = (await created.json()) as { data: { id: number } };
+
+    const asBob = await app.request(`/orders/${data.id}`, { headers: { "x-user-id": "u_bob" } });
+    const missing = await app.request("/orders/999", { headers: { "x-user-id": "u_bob" } });
+    expect(asBob.status).toBe(404);
+    expect(await asBob.json()).toEqual(await missing.json());
+
+    const asAlice = await app.request(`/orders/${data.id}`, { headers: { "x-user-id": "u_alice" } });
+    expect(asAlice.status).toBe(200);
+  });
 });
