@@ -11,15 +11,15 @@ mark an order as paid. The amount paid is never checked.
 - Compare with `crypto.timingSafeEqual`, and reject old timestamps.
 - Check the paid amount and currency against `order.total` before marking it paid.
 
-## Price lock: one pen or many? (needs a decision)
+## Open question: how many pens get the lock price?
 
-**Problem:** the rule says "their next single pen", but until a newer dispatch
-the lock price applies to any quantity, both strengths, and any number of new
-orders. Read literally, this breaks the rule.
+The rule says "their next single pen", but several orders, or a larger quantity,
+all get `lockPrice` until a newer pen is dispatched. The pricing code is unchanged.
 
-**Fix, once confirmed:** lock price on one unit only, and treat a paid or
-dispatched order that used it as using it up. Decide what unpaid and cancelled
-orders do.
+**Suggested reading:** one pen per dispatch, used up by a paid order.
+
+**Question for the clinic:** how should unpaid orders count? Under that reading,
+a customer could place several orders before paying any, each at the lock price.
 
 ## Payment records
 
