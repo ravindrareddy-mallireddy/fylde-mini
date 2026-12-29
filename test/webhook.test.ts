@@ -37,3 +37,20 @@ describe("payment webhook: duplicate delivery", () => {
     expect(aliceCredit()).toBe("5.00");
   });
 });
+
+describe("payment webhook: first order only", () => {
+  it("pays no referral credit for the second order", async () => {
+    await placeOrder();
+    await placeOrder();
+    await pay(1);
+    await pay(2);
+    expect(aliceCredit()).toBe("5.00");
+  });
+
+  it("still pays when an earlier order was never paid for", async () => {
+    await placeOrder();
+    await placeOrder();
+    await pay(2);
+    expect(aliceCredit()).toBe("5.00");
+  });
+});
