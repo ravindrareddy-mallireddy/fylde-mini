@@ -116,7 +116,7 @@ app.post("/webhooks/payment", async (c) => {
   const order = db.orders.find((o) => o.id === parsed.data.orderId);
   if (!order) return c.json({ error: "Not found" }, 404);
 
-  if (parsed.data.status === "paid") {
+  if (parsed.data.status === "paid" && order.status === "pending") {
     order.status = "paid";
     order.paymentId = parsed.data.paymentId;
 

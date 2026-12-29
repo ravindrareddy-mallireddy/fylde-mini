@@ -1,0 +1,30 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { app, WEBHOOK_SECRET } from "../src/app";
+import { db, resetDb } from "../src/db";
+
+beforeEach(() => resetDb());
+
+const post = (path: string, body: unknown, headers: Record<string, string>) =>
+  app.request(path, {
+    method: "POST",
+    headers: { "content-type": "application/json", ...headers },
+    body: JSON.stringify(body),
+  });
+
+const placeOrder = (userId = "u_bob") =>
+  post("/orders", { lines: [{ productId: 1, quantity: 1 }] }, { "x-user-id": userId });
+
+const pay = (orderId: number, paymentId = `pay_${orderId}`) =>
+  post("/webhooks/payment", { orderId, paymentId, status: "paid" }, { "x-webhook-secret": WEBHOOK_SECRET });
+
+const aliceCredit = () => db.users.find((u) => u.id === "u_alice")?.credit;
+
+describe("payment webhook: order status", () => {
+  it.each(["dispatched", "cancelled"] as const)("leaves a %s order alone", async (status) => {
+    await placeOrder();
+    db.orders[0]!.status = status;
+    const res = await pay(1);
+    expect(res.status).toBe(200);
+    expect(db.orders[0]!.status).toBe(status);
+  });
+});
