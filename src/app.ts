@@ -40,12 +40,14 @@ app.use("/orders", async (c, next) => {
 app.get("/products", (c) => c.json({ data: db.products }));
 
 // Place an order
+// Sanity limit per line; the business rules give none.
+const MAX_QUANTITY = 100;
 const createOrderSchema = z.object({
   lines: z
     .array(
       z.object({
         productId: z.number(),
-        quantity: z.number(),
+        quantity: z.number().int().min(1).max(MAX_QUANTITY),
       }),
     )
     .min(1),

@@ -62,3 +62,14 @@ describe("API", () => {
     expect(asAlice.status).toBe(200);
   });
 });
+
+describe("order quantities", () => {
+  it.each([0, -1, 1.5, 101, 1e9])("rejects a quantity of %s", async (quantity) => {
+    const res = await post(
+      "/orders",
+      { lines: [{ productId: 1, quantity }] },
+      { "x-user-id": "u_alice" },
+    );
+    expect(res.status).toBe(400);
+  });
+});
